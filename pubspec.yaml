@@ -14,20 +14,19 @@ dependencies:
   geolocator: ^9.0.2
   flutter_dotenv: ^6.0.0
   cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^5.0.0 
+
 
 flutter:
   uses-material-design: true
 
-  # ✅ Ajoute ici ton fichier .env
   assets:
     - .env
-
-    # ✅ Et tes images météo
     - assets/images/sunny.jpg
     - assets/images/cloudy.jpg
     - assets/images/rainy.jpg
