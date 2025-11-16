@@ -1,121 +1,121 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
+  _SettingsPageState createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool isDarkMode = false;
   bool notificationsEnabled = true;
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSettings();
-  }
-
-  // Charger les préférences sauvegardées
-  Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      isDarkMode = prefs.getBool('isDarkMode') ?? false;
-      notificationsEnabled = prefs.getBool('notificationsEnabled') ?? true;
-      _isLoading = false;
-    });
-  }
-
-  // Sauvegarder les préférences
-  Future<void> _saveSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isDarkMode', isDarkMode);
-    await prefs.setBool('notificationsEnabled', notificationsEnabled);
-  }
-
-  void _toggleDarkMode(bool value) async {
-    setState(() => isDarkMode = value);
-    await _saveSettings();
-
-    // Feedback visuel
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(value
-            ? "Mode sombre activé 🌙"
-            : "Mode clair activé ☀️"),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _toggleNotifications(bool value) async {
-    setState(() => notificationsEnabled = value);
-    await _saveSettings();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(value
-            ? "Notifications activées 🔔"
-            : "Notifications désactivées 🔕"),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
+  bool darkMode = false;
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Paramètres'),
-        backgroundColor: Colors.orange,
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFFFE0B2), Color(0xFFFFCC80)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: Stack(
+        children: [
+          // 🔥 IMAGE DE FOND QUI COUVRE TOUT L’ÉCRAN
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/night.jpg', // ← TON IMAGE ICI
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: SwitchListTile(
-                title: const Text('Mode sombre'),
-                subtitle: const Text('Activer le thème sombre'),
-                value: isDarkMode,
-                onChanged: _toggleDarkMode,
+
+          // 🔥 LÉGER FILTRE SOMBRE POUR RENDRE LES TEXTES VISIBLES
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withOpacity(0.45),
+            ),
+          ),
+
+          // 🔥 CONTENU
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Paramètres",
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                          offset: Offset(1.5, 1.5),
+                          blurRadius: 5,
+                          color: Colors.black.withOpacity(0.7),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  _buildDarkTile(
+                    title: "Notifications",
+                    icon: Icons.notifications,
+                    value: notificationsEnabled,
+                    onChanged: (v) => setState(() => notificationsEnabled = v),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _buildDarkTile(
+                    title: "Mode sombre",
+                    icon: Icons.dark_mode,
+                    value: darkMode,
+                    onChanged: (v) => setState(() => darkMode = v),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: SwitchListTile(
-                title: const Text('Notifications météo'),
-                subtitle: const Text('Recevoir des alertes météo importantes'),
-                value: notificationsEnabled,
-                onChanged: _toggleNotifications,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDarkTile({
+    required String title,
+    required IconData icon,
+    required bool value,
+    required void Function(bool) onChanged,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white, size: 26),
+          SizedBox(width: 15),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: Colors.white,
+            activeTrackColor: Colors.white54,
+            inactiveThumbColor: Colors.white70,
+            inactiveTrackColor: Colors.white30,
+          ),
+        ],
       ),
     );
   }

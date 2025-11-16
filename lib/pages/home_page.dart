@@ -100,6 +100,7 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: Container(
+        height: MediaQuery.of(context).size.height,
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage(getBackgroundImage()),

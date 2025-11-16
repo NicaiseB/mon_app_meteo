@@ -1,25 +1,28 @@
-class ForecastDay {
+class Forecast {
   final String date;
-  final String conditionText;
-  final String icon;
   final double maxTemp;
   final double minTemp;
+  final String condition;
+  final String iconUrl;
 
-  ForecastDay({
+  Forecast({
     required this.date,
-    required this.conditionText,
-    required this.icon,
     required this.maxTemp,
     required this.minTemp,
+    required this.condition,
+    required this.iconUrl,
   });
 
-  factory ForecastDay.fromJson(Map<String, dynamic> json) {
-    return ForecastDay(
+  factory Forecast.fromJson(Map<String, dynamic> json) {
+    final day = json['day'];
+    final condition = day['condition'];
+
+    return Forecast(
       date: json['date'] ?? '',
-      conditionText: json['day']?['condition']?['text'] ?? 'Non disponible',
-      icon: json['day']?['condition']?['icon'] ?? '',
-      maxTemp: (json['day']?['maxtemp_c'] ?? 0).toDouble(),
-      minTemp: (json['day']?['mintemp_c'] ?? 0).toDouble(),
+      maxTemp: (day['maxtemp_c'] ?? 0).toDouble(),
+      minTemp: (day['mintemp_c'] ?? 0).toDouble(),
+      condition: condition['text'] ?? 'Inconnu',
+      iconUrl: condition['icon'] ?? '',
     );
   }
 }
