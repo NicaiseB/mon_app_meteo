@@ -22,9 +22,9 @@ class WeatherServices {
     }
   }
 
-  // 🌦️ Prévision sur 3 jours
-  Future<List<Forecast>> fetchForecast(String city) async {
-    final url = Uri.parse("$baseUrl/forecast.json?key=$apiKey&q=$city&days=3&lang=fr");
+  // 🌦️ Prévisions sur N jours (optionnel, défaut 5)
+  Future<List<Forecast>> fetchForecast(String city, {int days = 5}) async {
+    final url = Uri.parse("$baseUrl/forecast.json?key=$apiKey&q=$city&days=$days&lang=fr");
     final response = await http.get(url);
 
     print("🔍 URL utilisée : $url");
@@ -39,7 +39,6 @@ class WeatherServices {
 
       final forecastDays = data['forecast']['forecastday'] as List;
 
-      // ✅ Conversion vers ta classe Forecast
       return forecastDays.map((day) => Forecast.fromJson(day)).toList();
     } else {
       print("❌ Erreur API prévision : ${response.statusCode} - ${response.body}");
